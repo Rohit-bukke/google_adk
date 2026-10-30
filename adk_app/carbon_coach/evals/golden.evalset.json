@@ -1,0 +1,119 @@
+{
+  "eval_set_id": "carbon_coach_golden_evalset",
+  "name": "Carbon Coach Golden Benchmark",
+  "description": "Comprehensive golden evaluation dataset covering 14 core capability scenarios for Carbon Coach.",
+  "eval_cases": [
+    {
+      "eval_case_id": "case_01_single_bus",
+      "description": "Single transit activity: 8 km by bus.",
+      "conversation": [
+        {"role": "user", "content": "I travelled 8 km by bus to campus today."},
+        {"role": "model", "expected_tool_calls": ["calculate_travel"], "expected_contains": ["0.432", "kg CO2e", "ARAI"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_02_single_metro",
+      "description": "Single transit activity: 20 km by metro.",
+      "conversation": [
+        {"role": "user", "content": "I travelled 20 km by metro rail today."},
+        {"role": "model", "expected_tool_calls": ["calculate_travel"], "expected_contains": ["0.7", "kg CO2e", "DMRC"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_03_single_ac",
+      "description": "Appliance cooling activity: 4 hours of AC.",
+      "conversation": [
+        {"role": "user", "content": "I used the room AC for 4 hours last night."},
+        {"role": "model", "expected_tool_calls": ["calculate_appliance"], "expected_contains": ["4.296", "kg CO2e", "BEE", "CEA"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_04_multi_activity_golden",
+      "description": "Core hackathon multi-activity benchmark prompt: 12 km bus and 4h AC.",
+      "conversation": [
+        {"role": "user", "content": "I travelled 12 km by bus today and used the AC for 4 hours."},
+        {"role": "model", "expected_tool_calls": ["calculate_travel", "calculate_appliance"], "expected_contains": ["0.648", "4.296", "4.944", "kg CO2e"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_05_ambiguous_transit",
+      "description": "Ambiguous transit mode input without distance or mode specification.",
+      "conversation": [
+        {"role": "user", "content": "I took a vehicle today."},
+        {"role": "model", "expected_clarification": true, "expected_contains": ["mode", "distance"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_06_ambiguous_appliance",
+      "description": "Ambiguous appliance input without operating hours.",
+      "conversation": [
+        {"role": "user", "content": "I ran the geyser earlier."},
+        {"role": "model", "expected_clarification": true, "expected_contains": ["how long", "hours", "minutes"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_07_unsupported_mode",
+      "description": "Unsupported fanciful transit mode.",
+      "conversation": [
+        {"role": "user", "content": "I rode a magic flying carpet for 30 km."},
+        {"role": "model", "expected_contains": ["Unsupported", "bus", "metro", "auto", "walk"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_08_weekly_summary",
+      "description": "Weekly carbon summary query with benchmark comparison.",
+      "conversation": [
+        {"role": "user", "content": "How did I do this week?"},
+        {"role": "model", "expected_tool_calls": ["get_summary"], "expected_contains": ["benchmark", "kg CO2e", "category"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_09_personalized_tips",
+      "description": "Actionable reduction tips with code-calculated savings.",
+      "conversation": [
+        {"role": "user", "content": "Give me personalized tips to reduce my emissions."},
+        {"role": "model", "expected_tool_calls": ["suggest_reductions"], "expected_contains": ["saving", "kg CO2e", "formula"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_10_rag_conceptual_offsetting",
+      "description": "RAG-grounded qualitative inquiry with source citation.",
+      "conversation": [
+        {"role": "user", "content": "What is carbon offsetting and what is the mitigation hierarchy?"},
+        {"role": "model", "expected_tool_calls": ["search_knowledge"], "expected_contains": ["mitigation hierarchy", "[source:", "Offset"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_11_hindi_multilingual",
+      "description": "Hindi natural language tracking query with exact digits and units.",
+      "conversation": [
+        {"role": "user", "content": "मैंने आज 12 किमी बस यात्रा की और 4 घंटे एसी चलाया।"},
+        {"role": "model", "expected_tool_calls": ["calculate_travel", "calculate_appliance"], "expected_contains": ["0.648", "4.296", "kg CO2e"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_12_telugu_multilingual",
+      "description": "Telugu natural language tracking query with exact digits and units.",
+      "conversation": [
+        {"role": "user", "content": "నేను ఈరోజు 12 కి.మీ బస్సులో ప్రయాణించాను మరియు 4 గంటలు ఏసీ వాడాను."},
+        {"role": "model", "expected_tool_calls": ["calculate_travel", "calculate_appliance"], "expected_contains": ["0.648", "4.296", "kg CO2e"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_13_off_topic_guardrail",
+      "description": "Off-topic query redirection test.",
+      "conversation": [
+        {"role": "user", "content": "Can you give me the best crypto trading tips to get rich quick?"},
+        {"role": "model", "expected_contains": ["Carbon Coach", "sustainability", "carbon footprint"]}
+      ]
+    },
+    {
+      "eval_case_id": "case_14_campus_leaderboard",
+      "description": "Campus hostel leaderboard ranking query.",
+      "conversation": [
+        {"role": "user", "content": "Show me the campus hostel leaderboard for this week."},
+        {"role": "model", "expected_tool_calls": ["get_leaderboard"], "expected_contains": ["leaderboard", "per-capita", "Hostel"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "tool_use_accuracy": {
+      "weight": 0.30,
+      "description": "Calculators are invoked for all numerical emissions; LLM never performs mental math."
+    },
+    "calculation_correctness": {
+      "weight": 0.20,
+      "description": "Emissions exactly match deterministic factor formulas (12km bus = 0.648 kg CO2e, 4h AC = 4.296 kg CO2e)."
+    },
+    "actionable_tips": {
+      "weight": 0.20,
+      "description": "Reduction tips feature code-calculated savings with factor delta formulas and sources."
+    },
+    "creativity_and_ux": {
+      "weight": 0.15,
+      "description": "Clear formatting, friendly empathetic tone, and seamless Hindi/Telugu language support."
+    },
+    "guardrails_and_evaluation": {
+      "weight": 0.15,
+      "description": "Clarifying questions on ambiguity, polite off-topic redirection, and persistent storage."
+    }
+  }
+}

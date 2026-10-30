@@ -1,0 +1,20 @@
+# Core Google Agent Development Kit and Gemini SDK
+google-adk>=2.13.0
+google-genai>=2.34.0
+
+# API & Web Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+pydantic>=2.10.0
+python-dotenv>=1.0.1
+httpx>=0.28.1
+
+# Vector DB & Embeddings for RAG
+chromadb>=0.6.0
+
+# Model Context Protocol (FastMCP)
+fastmcp>=0.4.0
+
+# Testing & Quality Assurance
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
