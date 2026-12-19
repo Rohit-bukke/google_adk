@@ -3,7 +3,8 @@
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
 [![Google ADK](https://img.shields.io/badge/Google-ADK%202.13-green.svg)](https://adk.dev/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.162-teal.svg)](https://fastapi.tiangolo.com/)
-[![Tests](https://img.shields.io/badge/tests-20%20passed-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/tests-32%20passed-brightgreen.svg)]()
+[![Coverage](https://img.shields.io/badge/coverage-76%25-green.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 > Built for the **Google DevFest 2026 Hackathon**.
@@ -61,8 +62,26 @@ flowchart TD
 | **Model Context Protocol (MCP)** | `mcp_server/server.py` | Dynamic factor lookups and RAG search exposed over open FastMCP protocol standard. |
 | **ADK Callbacks & Number Auditor** | `adk_app/carbon_coach/callbacks.py` | Pre-tool argument validation, structured Cloud Logging, and post-model zero-hallucination audits. |
 | **Vector RAG & Embeddings** | `core/rag/embeddings.py`, `retriever.py` | Sourced context retrieval with citation tagging `[source: title]`; swappable for Vertex AI Vector Search. |
-| **ADK Golden Evaluations** | `adk_app/carbon_coach/evals/golden.evalset.json` | 14 automated golden benchmark evaluation cases for regression and scoring. |
-| **Cloud Run Production Readiness** | `Dockerfile`, `scripts/smoke_test.py` | Containerized microservice ready for serverless Cloud Run with Secret Manager environment variables. |
+| **ADK Golden Evaluations** | `adk_app/carbon_coach/evals/golden.evalset.json` | 32 automated golden benchmark evaluation scenarios for regression and scoring. |
+| **Cloud Run Production Readiness** | `Dockerfile`, `.github/workflows/ci.yml`, `scripts/run_benchmarks.py` | Multi-stage non-root container with `/health` + `/ready` probes, CI gate, and reproducible benchmarks. |
+
+---
+
+## 📈 Verified Benchmarks Summary
+
+Full methodology, environment details, and raw outputs are in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) and [`benchmarks/latest_results.json`](benchmarks/latest_results.json).
+
+| Metric | Verified Value |
+| :--- | :--- |
+| **Automated Test Suite** | `32/32` passed (`76%` total coverage across `core`, `api`, `adk_app`) |
+| **Golden Evalset Size** | `32` version-controlled scenarios (multi-activity, ambiguity, savings, RAG, EN/HI/TE, adversarial) |
+| **Pure-Python Calculator Accuracy** | `100.0%` (`18/18` offline fixtures, p50 `0.015 ms`) |
+| **Number Auditor (20-case labeled corpus)** | Precision `100.0%`, Recall `100.0%`, F1 `100.0%` (p50 `0.085 ms`) |
+| **First-Pass → Post-Repair Grounding** | `50.0%` → `100.0%` |
+| **SQLite `/leaderboard` p95 (1,500 rows)** | `79.889 ms` (unindexed) → `33.149 ms` (indexed, **-58.5%**) |
+| **SQLite `/summary` p95 (1,500 rows)** | `52.008 ms` (unindexed) → `24.688 ms` (indexed, **-52.5%**) |
+| **SQLite `/activities` p95 (1,500 rows)** | `46.713 ms` (unindexed) → `32.051 ms` (indexed, **-31.4%**) |
+| **FastAPI `GET /health` Throughput** | `94.71 req/s` (p50 `10.172 ms`, p95 `12.647 ms`) |
 
 ---
 

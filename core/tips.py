@@ -167,7 +167,6 @@ def suggest_reductions(
     # 3. FOOD RECOMMENDATIONS
     chicken_meals = food_by_type.get("chicken", 0.0)
     mutton_meals = food_by_type.get("mutton", 0.0)
-    dairy_heavy_meals = food_by_type.get("dairy_heavy", 0.0)
 
     if mutton_meals > 0:
         veg_factor = FOOD_FACTORS["veg"].value

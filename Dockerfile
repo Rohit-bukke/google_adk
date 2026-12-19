@@ -1,30 +1,54 @@
-# Production Dockerfile for Carbon Coach on Google Cloud Run
-FROM python:3.12-slim
+# Multi-stage production Dockerfile for Carbon Coach on Google Cloud Run
 
-# Set working directory & unbuffered I/O for Google Cloud Logging
-WORKDIR /app
-ENV PYTHONUNBUFFERED=1
-ENV PORT=8080
-ENV HOST=0.0.0.0
+# ---- Stage 1: Builder ----
+FROM python:3.12-slim AS builder
 
-# Install build essentials for C-extensions
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /build
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
-    curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install python dependencies
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --upgrade pip \
+    && /opt/venv/bin/pip install -r requirements.txt
 
-# Copy application source code
-COPY . .
+# ---- Stage 2: Runtime ----
+FROM python:3.12-slim AS runtime
 
-# Pre-index knowledge documents into local ChromaDB
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    PORT=8080 \
+    HOST=0.0.0.0
+
+WORKDIR /app
+
+# Create non-root application user
+RUN groupadd --system appgroup \
+    && useradd --system --gid appgroup --create-home --home-dir /home/appuser appuser
+
+COPY --from=builder /opt/venv /opt/venv
+
+# Copy application source code with non-root ownership
+COPY --chown=appuser:appgroup . .
+
+# Pre-index knowledge base offline (no API key required at build time)
+RUN mkdir -p /app/chroma_data /app/benchmarks \
+    && chown -R appuser:appgroup /app
+
+USER appuser
+
 RUN python scripts/ingest_knowledge.py
 
-# Expose production port
 EXPOSE 8080
 
-# Run FastAPI backend with Uvicorn
-CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8080"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD python -c "import os, urllib.request; port = os.environ.get('PORT', '8080'); urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=3)" || exit 1
+
+CMD ["sh", "-c", "uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8080}"]

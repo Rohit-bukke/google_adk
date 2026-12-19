@@ -5,7 +5,7 @@ Calculations are strictly mathematical and derived from persistent SQLite record
 
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Any, List, Optional
-from core.storage import get_db_connection, init_db, DEFAULT_DB_PATH
+from core.storage import db_session, init_db, DEFAULT_DB_PATH
 
 # ---------------------------------------------------------------------------
 # SOURCED BENCHMARKS
@@ -92,7 +92,7 @@ def get_summary(
 
     start_curr, end_curr, start_prev, end_prev = _get_date_range_for_period(period, reference_date)
 
-    with get_db_connection(db_path) as conn:
+    with db_session(db_path) as conn:
         cursor = conn.cursor()
 
         # Query current period
@@ -185,7 +185,7 @@ def get_leaderboard(
         
     query += " GROUP BY group_name ORDER BY total_emissions_kg ASC"
 
-    with get_db_connection(db_path) as conn:
+    with db_session(db_path) as conn:
         cursor = conn.cursor()
         cursor.execute(query, params)
         rows = cursor.fetchall()
