@@ -6,7 +6,7 @@
 [![Tests](https://img.shields.io/badge/tests-20%20passed-brightgreen.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> Built for the **DevFest 2026 Hackathon**.
+> Built for the **Google DevFest 2026 Hackathon**.
 > A conversational AI backend that helps students, households, and university campuses measure, understand, and reduce their carbon footprint.
 > Converts natural daily activities (travel, air conditioning, food, waste) into verified **kg CO2e** metrics with zero math hallucinations.
 > Powered by Google Agent Development Kit (ADK), Gemini API, FastMCP tooling, ChromaDB RAG, and persistent SQLite storage.
@@ -225,13 +225,11 @@ curl -X POST "http://localhost:8000/knowledge/ingest" \
 
 ---
 
-## 🎭 3-Minute Hackathon Demo Script
-
-Follow this sequence to showcase all capabilities to the judges:
+All capabilities:
 
 ### Turn 1: Multi-Activity Accurate Tracking (Zero Hallucination)
 - **User Prompt:** `"I travelled 12 km by bus today and used the AC for 4 hours."`
-- **What to Explain:** Notice that the agent breaks down each activity individually:
+-  Notice that the agent breaks down each activity individually:
   - Bus: `12 * 0.054 = 0.648 kg CO2e` (ARAI source)
   - AC: `4 * 1.5 kW = 6.0 kWh * 0.716 = 4.296 kg CO2e` (BEE & CEA source)
   - Total: `4.944 kg CO2e`. Compare this against India's daily benchmark (5.21 kg CO2e).
