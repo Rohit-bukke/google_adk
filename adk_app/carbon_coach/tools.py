@@ -5,7 +5,6 @@ log_activity calculates and stores in a single path so stored values
 always originate directly from verified calculators.
 """
 
-import json
 from typing import Dict, Any, Optional
 
 from core.calculators import (
@@ -16,7 +15,7 @@ from core.calculators import (
     calculate_waste_emissions,
 )
 from core.factors import list_supported_options
-from core.storage import log_activity, get_activities
+from core.storage import log_activity
 from core.analytics import get_summary, get_leaderboard
 from core.tips import suggest_reductions
 from core.rag.retriever import retrieve_knowledge

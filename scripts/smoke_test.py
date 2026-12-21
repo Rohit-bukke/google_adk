@@ -39,9 +39,9 @@ def run_smoke_test(base_url: str = DEFAULT_BASE_URL):
     chat_resp = client.post("/chat", json=chat_payload)
     assert chat_resp.status_code == 200, f"Chat endpoint failed: {chat_resp.status_code} {chat_resp.text}"
     chat_data = chat_resp.json()
-    print(f"   ✅ Chat OK! Reply preview:\n   -------------------------------------------------")
+    print("   ✅ Chat OK! Reply preview:\n   -------------------------------------------------")
     print(f"   {chat_data['reply'][:200]}...")
-    print(f"   -------------------------------------------------")
+    print("   -------------------------------------------------")
 
     # 3. Retrieve logged activities
     print(f"\n3. Checking /activities/{user_id}...")
@@ -58,7 +58,7 @@ def run_smoke_test(base_url: str = DEFAULT_BASE_URL):
     print(f"   ✅ Summary OK: Total emissions = {sum_data['total_kg_co2e']} kg CO2e, Top = {sum_data['top_category']}")
 
     # 5. Campus Leaderboard
-    print(f"\n5. Checking /leaderboard?group_by=hostel&period=week...")
+    print("\n5. Checking /leaderboard?group_by=hostel&period=week...")
     lead_resp = client.get("/leaderboard?group_by=hostel&period=week")
     assert lead_resp.status_code == 200, f"Leaderboard check failed: {lead_resp.status_code}"
     lead_data = lead_resp.json()

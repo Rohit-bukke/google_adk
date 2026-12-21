@@ -98,10 +98,11 @@ async def execute_agent_turn(
     language: str = "en",
     group_id: Optional[str] = None,
     request_id: Optional[str] = None,
-    db_path: str = DEFAULT_DB_PATH,
+    db_path: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Executes a complete conversational turn through the ADK Runner with telemetry & self-healing audit."""
     turn_start = time.perf_counter()
+    active_db_path = db_path or DEFAULT_DB_PATH
 
     # 1. Guardrail check (off-topic & prompt injection)
     guardrail_msg = before_model_callback(message)
@@ -138,7 +139,7 @@ async def execute_agent_turn(
                 audit_latency_ms=0.0,
                 ungrounded_count=0,
                 notes="guardrail_blocked",
-                db_path=db_path,
+                db_path=active_db_path,
             )
         except Exception as log_exc:
             logger.debug("Failed to persist guardrail telemetry: %s", log_exc)
@@ -260,7 +261,7 @@ async def execute_agent_turn(
             audit_latency_ms=audit_report.get("audit_latency_ms", 0.0),
             ungrounded_count=len(audit_report.get("ungrounded_numbers", [])),
             notes=audit_report.get("notes"),
-            db_path=db_path,
+            db_path=active_db_path,
         )
     except Exception as log_exc:
         logger.debug("Failed to persist turn telemetry: %s", log_exc)

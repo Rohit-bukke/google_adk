@@ -12,7 +12,7 @@ repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if repo_root not in sys.path:
     sys.path.insert(0, repo_root)
 
-from typing import List, Optional
+from typing import Optional
 from google.adk.agents import Agent
 
 from adk_app.carbon_coach.prompts import TRACKER_PROMPT, COACH_PROMPT, RESEARCH_PROMPT

@@ -161,7 +161,7 @@ def suggest_reductions(
             "suggested_action": "Turn off geyser after 10-15 minutes or install a timer switch.",
             "estimated_saving_kg_co2e": saved_geyser_kg,
             "formula": f"{reduced_hours}h * {geyser_kw} kW * {grid_factor} kg CO2e/kWh",
-            "source": f"BEE Schedule for Water Heaters & CEA Grid v19",
+            "source": "BEE Schedule for Water Heaters & CEA Grid v19",
         })
 
     # 3. FOOD RECOMMENDATIONS

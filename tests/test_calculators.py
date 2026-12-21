@@ -3,7 +3,6 @@
 Validates that math is 100% deterministic, handles synonyms, and prevents LLM math errors.
 """
 
-import pytest
 from core.calculators import (
     calculate_travel_emissions,
     calculate_electricity_emissions,

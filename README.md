@@ -3,8 +3,9 @@
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
 [![Google ADK](https://img.shields.io/badge/Google-ADK%202.13-green.svg)](https://adk.dev/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.162-teal.svg)](https://fastapi.tiangolo.com/)
-[![Tests](https://img.shields.io/badge/tests-32%20passed-brightgreen.svg)]()
-[![Coverage](https://img.shields.io/badge/coverage-76%25-green.svg)]()
+[![Tests](https://img.shields.io/badge/tests-37%20passed-brightgreen.svg)]()
+[![Coverage](https://img.shields.io/badge/coverage-79%25-green.svg)]()
+[![Lint](https://img.shields.io/badge/ruff-0%20errors-brightgreen.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 > Built for the **Google DevFest 2026 Hackathon**.
@@ -67,13 +68,32 @@ flowchart TD
 
 ---
 
+## 🧩 Clean Architecture & Dependency Injection
+
+The microservice follows **Clean Architecture** and **Dependency Inversion** principles so business logic, transport routes, and infrastructure adapters stay strictly decoupled and testable:
+
+| Layer | Module | Responsibility |
+| :--- | :--- | :--- |
+| **Typed Config** | `core/config.py` | Immutable `Settings` dataclass loaded once via `get_settings()` (single source of truth for env vars). |
+| **Ports (Interfaces)** | `core/ports.py` | `typing.Protocol` contracts: `ActivityRepository`, `TelemetrySink`, `RateLimiter`, `AgentExecutor`, `KnowledgeIngestor`. |
+| **Adapters** | `core/repositories.py`, `core/storage.py` | Concrete `SQLiteActivityRepository` (WAL mode, foreign keys, busy timeouts, composite indexes, `db_session()` cleanup). |
+| **Composition Root / DI** | `api/dependencies.py` | `ServiceContainer` + FastAPI `Depends(...)` providers (`get_activity_repository`, `get_agent_executor`, `get_chat_rate_limiter`, `get_ingest_rate_limiter`, `get_knowledge_ingestor`, `require_admin_token`). |
+| **Middleware & Logging** | `api/middleware.py` | `JsonLogFormatter`, `request_context_middleware` (`X-Request-ID`, `X-Process-Time-Ms`), and thread-safe `SlidingWindowRateLimiter`. |
+| **Modular Routers** | `api/routers/{system,chat,analytics,admin}.py` | Domain-scoped `APIRouter` modules wired strictly via `Depends(...)` against abstract ports. |
+| **App Factory** | `api/main.py` | Clean `create_app()` factory registering lifespan, CORS, middleware, validation error handler, and routers. |
+
+Because every router depends on abstract `Protocol` ports via FastAPI `Depends(...)`, infrastructure can be swapped (e.g., SQLite → PostgreSQL, in-memory limiter → Redis) or faked cleanly in tests using `app.dependency_overrides[...]` without monkeypatching module globals (see [`tests/test_dependency_injection.py`](tests/test_dependency_injection.py)).
+
+---
+
 ## 📈 Verified Benchmarks Summary
 
 Full methodology, environment details, and raw outputs are in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) and [`benchmarks/latest_results.json`](benchmarks/latest_results.json).
 
 | Metric | Verified Value |
 | :--- | :--- |
-| **Automated Test Suite** | `32/32` passed (`76%` total coverage across `core`, `api`, `adk_app`) |
+| **Linting (`ruff`)** | `All checks passed!` (`0` errors across `core`, `api`, `adk_app`, `mcp_server`, `scripts`, `tests`) |
+| **Automated Test Suite** | `37/37` passed (`79%` total coverage across `core`, `api`, `adk_app` — `1,368` statements) |
 | **Golden Evalset Size** | `32` version-controlled scenarios (multi-activity, ambiguity, savings, RAG, EN/HI/TE, adversarial) |
 | **Pure-Python Calculator Accuracy** | `100.0%` (`18/18` offline fixtures, p50 `0.015 ms`) |
 | **Number Auditor (20-case labeled corpus)** | Precision `100.0%`, Recall `100.0%`, F1 `100.0%` (p50 `0.085 ms`) |

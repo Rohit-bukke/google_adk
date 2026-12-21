@@ -4,7 +4,7 @@ import os
 import shutil
 import pytest
 from core.rag.ingest import ingest_knowledge_base, split_markdown_into_chunks
-from core.rag.retriever import KnowledgeRetriever, retrieve_knowledge
+from core.rag.retriever import KnowledgeRetriever
 from core.rag.embeddings import LocalDeterministicEmbeddingsProvider
 
 TEST_CHROMA_DIR = "./test_chroma_data"

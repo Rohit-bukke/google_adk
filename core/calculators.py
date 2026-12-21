@@ -11,7 +11,6 @@ from core.factors import (
     APPLIANCE_WATTAGE_KW,
     FOOD_FACTORS,
     WASTE_FACTORS,
-    list_supported_options,
 )
 
 # ---------------------------------------------------------------------------

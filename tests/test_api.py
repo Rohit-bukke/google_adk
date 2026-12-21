@@ -1,9 +1,9 @@
 """Automated integration tests for Carbon Coach FastAPI endpoints."""
 
 from datetime import datetime, timezone
-from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
+from api.dependencies import get_knowledge_ingestor
 from api.main import app, chat_rate_limiter, ingest_rate_limiter
 from core.storage import log_activity, init_db, DEFAULT_DB_PATH, db_session
 
@@ -94,20 +94,26 @@ def test_knowledge_ingest_auth(monkeypatch):
     )
     assert wrong_resp.status_code == 401
 
-    # With valid token -> 200 (mock external embedding provider for deterministic CI)
-    with patch("api.main.ingest_knowledge_base") as mock_ingest:
-        mock_ingest.return_value = {
+    # With valid token -> 200 (inject fake ingestor via FastAPI DI override)
+    def fake_ingestor(knowledge_dir: str):
+        return {
             "status": "success",
             "files_indexed": 7,
             "chunks_indexed": 25,
             "collection_name": "carbon_knowledge",
             "persist_dir": "./chroma_data",
         }
+
+    app.dependency_overrides[get_knowledge_ingestor] = lambda: fake_ingestor
+    try:
         auth_resp = client.post(
             "/knowledge/ingest",
             json={"knowledge_dir": "knowledge"},
             headers={"X-Admin-Token": "test-secret-admin-token"},
         )
+    finally:
+        app.dependency_overrides.pop(get_knowledge_ingestor, None)
+
     assert auth_resp.status_code == 200
     assert auth_resp.json()["status"] == "success"
 

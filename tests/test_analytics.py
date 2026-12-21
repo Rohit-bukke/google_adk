@@ -1,6 +1,5 @@
 """Unit tests for SQLite storage, analytics summaries, and campus leaderboards."""
 
-import os
 import pytest
 from datetime import datetime, timezone
 from core.storage import init_db, log_activity, get_activities, register_user, get_db_connection

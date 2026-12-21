@@ -5,7 +5,6 @@ and stores in persistent ChromaDB.
 """
 
 import os
-import re
 from typing import List, Dict, Any, Optional
 from core.rag.embeddings import get_embeddings_provider, EmbeddingsProvider
 from core.rag.retriever import DEFAULT_CHROMA_DIR, DEFAULT_COLLECTION_NAME
